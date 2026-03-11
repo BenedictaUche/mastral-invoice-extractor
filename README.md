@@ -2,7 +2,7 @@
 
 A proof-of-concept web application that uses **Mistral AI OCR** and **document understanding** to extract structured data from invoice PDFs and images.
 
-Built to demonstrate Mistral AI's capabilities to engineers and non-technical stakeholders.
+Built to demonstrate Mistral AI's capabilities.
 
 ---
 
