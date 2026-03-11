@@ -1,4 +1,4 @@
-# Invoice Extractor — Mistral AI POC
+# Invoice Extractor - Mistral AI POC
 
 A proof-of-concept web application that uses **Mistral AI OCR** and **document understanding** to extract structured data from invoice PDFs and images.
 
@@ -6,7 +6,7 @@ Built to demonstrate Mistral AI's capabilities to engineers and non-technical st
 
 ---
 
-## 1. Project Summary
+## Project Summary
 
 This app takes an uploaded invoice PDF or image and:
 
@@ -29,8 +29,8 @@ This app takes an uploaded invoice PDF or image and:
 | currency | CAD |
 | tax | 65.00 |
 | total | 565.00 |
-| lineItems[0] | T4 Submission — $275.00 |
-| lineItems[1] | January Bank Reconciliations... — $225.00 |
+| lineItems[0] | T4 Submission - $275.00 |
+| lineItems[1] | January Bank Reconciliations... - $225.00 |
 
 **Expected status:** `approved` (all fields present, total matches: 275 + 225 + 65 = 565)
 
