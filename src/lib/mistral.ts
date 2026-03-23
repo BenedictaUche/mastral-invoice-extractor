@@ -17,9 +17,8 @@ export async function runOcr(
   mimeType: string,
   originalFileName: string = 'invoice'
 ): Promise<string> {
-  // Convert base64 → Blob so the SDK can compute Content-Length
+  // Convert base64 → Buffer
   const buffer = Buffer.from(base64Data, 'base64');
-  const blob = new Blob([buffer], { type: mimeType });
 
   const ext =
     mimeType === 'application/pdf' ? '.pdf' :
@@ -29,25 +28,22 @@ export async function runOcr(
 
   const uploadName = originalFileName.includes('.') ? originalFileName : `${originalFileName}${ext}`;
 
-  const uploadedFile = await mistral.files.upload({
-    file: { fileName: uploadName, content: blob },
-    purpose: 'ocr' as never, // SDK types may not expose ocr yet
-  });
+  // For OCR, pass the image/pdf directly to the ocr.process endpoint
+  // instead of uploading to files API first
+  const blob = new Blob([buffer], { type: mimeType });
 
-  const fileId = uploadedFile.id;
-  console.log(`[ocr] Uploaded file to Mistral. fileId=${fileId}`);
+  // Convert to data URL
+  const arrayBuffer = await blob.arrayBuffer();
+  const base64String = Buffer.from(arrayBuffer).toString('base64');
+  const dataUrl = `data:${mimeType};base64,${base64String}`;
 
   try {
-    // short-lived signed URL for the uploaded file
-    const signed = await mistral.files.getSignedUrl({ fileId });
-
-    // Run OCR against the signed URL
     const isPdf = mimeType === 'application/pdf';
     const response = await mistral.ocr.process({
       model: 'mistral-ocr-latest',
       document: isPdf
-        ? { type: 'document_url', documentUrl: signed.url }
-        : { type: 'image_url',   imageUrl: signed.url },
+        ? { type: 'document_url', documentUrl: dataUrl }
+        : { type: 'image_url', imageUrl: dataUrl },
     });
 
     const pages = response.pages ?? [];
@@ -60,13 +56,8 @@ export async function runOcr(
     }
 
     return fullText;
-  } finally {
-    // clean up
-    try {
-      await mistral.files.delete({ fileId });
-    } catch {
-      console.warn(`[ocr] Could not delete uploaded file ${fileId}. It will expire automatically.`);
-    }
+  } catch (error) {
+    throw new Error(`OCR processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
